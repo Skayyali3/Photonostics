@@ -43,23 +43,24 @@ don't cause sudden losses in the efficiency of your panel(s) while going unnotic
 
 * **Wire.h:** Comes Preinstalled - For I2C Communication
 
-* **Adafruit_INA219.h:** Install Needed - For INA219 functions
-
 * **WiFi.h:**  Comes Preinstalled - To make sure WiFi status is OK before HTTP requests, etc
 
-* **HTTPClient.h:** Install Needed - For HTTP requests
+* **WiFiClientSecure.h:** Comes Preinstalled - Manage required encryption for the HTTPS requests
+
+* **Preferences.h:** Comes Preinstalled - To store device id and device api key in non-voltatile memory of ESP32 (NVS)
 
 * **WiFiManager.h:**  Install Needed - To allow users to connect to a network without hardcoding credentials
 
-* **ArduinoJson.h:** To send data to server via JSON
+* **ArduinoJson.h:** Install Needed - To send data to server via JSON
 
-* **DallasTemperature.h:** To get temp readings
+* **DallasTemperature.h:** Install Needed - To get temp readings
 
-* **OneWire.h:** DS18B20 functions on OneWire protocol - to initialize sensor
+* **OneWire.h:** Install Needed - DS18B20 functions on OneWire protocol to initialize sensor
 
-* **WiFiClientSecure.h:** Manage required encryption for the HTTPS requests
+* **Adafruit_INA219.h:** Install Needed - For INA219 functions
 
-* **Preferences.h:** To store device id and device api key in non-voltatile memory of ESP32 (NVS)
+* **HTTPClient.h:** Install Needed - For HTTP requests
+
 
 ---
 
