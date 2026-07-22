@@ -41,26 +41,29 @@ don't cause sudden losses in the efficiency of your panel(s) while going unnotic
 
 ### Arduino IDE Libraries Needed:
 
-* **Wire.h:** Comes Preinstalled - For I2C Communication
+#### Preinstalled:
 
-* **WiFi.h:**  Comes Preinstalled - To make sure WiFi status is OK before HTTP requests, etc
+* **Wire.h:** For I2C Communication
 
-* **WiFiClientSecure.h:** Comes Preinstalled - Manage required encryption for the HTTPS requests
+* **WiFi.h:** To make sure WiFi status is OK before HTTP requests, etc
 
-* **Preferences.h:** Comes Preinstalled - To store device id and device api key in non-voltatile memory of ESP32 (NVS)
+* **WiFiClientSecure.h:** Manage required encryption for the HTTPS requests
 
-* **WiFiManager.h:**  Install Needed - To allow users to connect to a network without hardcoding credentials
+* **Preferences.h:** To store device id and device api key in non-voltatile memory of ESP32 (NVS)
 
-* **ArduinoJson.h:** Install Needed - To send data to server via JSON
+#### Install Required:
 
-* **DallasTemperature.h:** Install Needed - To get temp readings
+* **WiFiManager.h:** To allow users to connect to a network without hardcoding credentials
 
-* **OneWire.h:** Install Needed - DS18B20 functions on OneWire protocol to initialize sensor
+* **ArduinoJson.h:** To send data to server via JSON
 
-* **Adafruit_INA219.h:** Install Needed - For INA219 functions
+* **DallasTemperature.h:** To get temp readings
 
-* **HTTPClient.h:** Install Needed - For HTTP requests
+* **OneWire.h:** DS18B20 functions on OneWire protocol to initialize sensor
 
+* **Adafruit_INA219.h:** For INA219 functions
+
+* **HTTPClient.h:** For HTTP requests
 
 ---
 
