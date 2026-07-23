@@ -2,7 +2,7 @@ from flask import render_template, request, session, redirect, Blueprint, jsonif
 from datetime import datetime
 import os
 
-from utils import get_user_devices, MAXIMUM_POWER_MILLIWATTS
+from utils import get_user_devices, MAXIMUM_POWER_MILLIWATTS, limiter
 from db import get_cursor
 
 web = Blueprint("web", __name__)
@@ -157,6 +157,7 @@ def sitemap():
     return Response(render_template('sitemap.xml', urls=urls), mimetype='application/xml')
 
 @web.route("/health")
+@limiter.exempt
 def health():
     return "OK", 200
 
