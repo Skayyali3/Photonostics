@@ -13,6 +13,7 @@ from routes.web import web
 from routes.auth import auth
 from routes.push import push_bp
 from routes.stats import stats_bp
+from routes.security import security_bp
 
 PORT_NUMBER = int(os.getenv("PORT", 5000))
 
@@ -60,6 +61,7 @@ app.register_blueprint(web)
 app.register_blueprint(auth)
 app.register_blueprint(push_bp)
 app.register_blueprint(stats_bp)
+app.register_blueprint(security_bp)
 
 csrf.exempt(api)
 csrf.exempt(push_bp)

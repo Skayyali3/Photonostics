@@ -147,13 +147,23 @@ def renew_device_baseline(device_id):
 
     return jsonify(success=True)
 
+@web.route("/security")
+def security():
+    if "user_id" not in session:
+        return redirect('/')
+    with get_cursor() as cursor:
+        cursor.execute("SELECT email FROM users WHERE id = %s", (session.get("user_id"),))
+        row = cursor.fetchone()
+        user_email = row['email'] if row else None
+    return render_template("security.html", logged_in=True, user_email=user_email)
+
 @web.route('/robots.txt')
 def robots_txt():
     return send_from_directory(os.getcwd(), 'robots.txt')
 
 @web.route('/sitemap.xml')
 def sitemap():
-    urls = [{'loc': 'https://photonostics.onrender.com', 'lastmod': datetime.now().date().isoformat()}]
+    urls = [{'loc': 'https://photonostics.onrender.com', 'lastmod': datetime.now().date().isoformat()}, {'loc': 'https://photonostics.onrender.com/login', 'lastmod': datetime.now().date().isoformat()}, {'loc': 'https://photonostics.onrender.com/signup', 'lastmod': datetime.now().date().isoformat()}]
     return Response(render_template('sitemap.xml', urls=urls), mimetype='application/xml')
 
 @web.route("/health")
