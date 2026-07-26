@@ -1,0 +1,59 @@
+.undo-page {
+    display: flex;
+    justify-content: center;
+}
+
+.undo-card {
+    background-color: #1E2F2C;
+    border: 1px solid #2A4540;
+    border-radius: 10px;
+    padding: 2.25rem 1.75rem;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.undo-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.undo-card-success .undo-icon {
+    background-color: rgba(255, 211, 64, 0.12);
+    border: 1px solid rgba(255, 211, 64, 0.4);
+    color: #FFD340;
+}
+
+.undo-card-error .undo-icon {
+    background-color: rgba(228, 87, 75, 0.12);
+    border: 1px solid rgba(228, 87, 75, 0.4);
+    color: #E4574B;
+}
+
+.undo-message {
+    color: #C8D8D6;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.undo-action {
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 600px) {
+    .undo-card {
+        padding: 1.75rem 1.25rem;
+    }
+}

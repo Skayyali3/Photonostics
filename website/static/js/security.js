@@ -93,7 +93,7 @@ passwordForm.addEventListener("submit", async function (event) {
     setLoading(passwordSubmit, false, "Save password");
 
     if (ok && data && data.success) {
-        showAlert(passwordAlert, "Password updated.", false);
+        showAlert(passwordAlert, data.message || "Password updated.", false);
         passwordForm.reset();
         return;
     }
@@ -134,7 +134,11 @@ deleteForm.addEventListener("submit", async function (event) {
     });
 
     if (ok && data && data.success) {
-        window.location.href = "/";
+        showAlert(deleteAlert, data.message || "Account scheduled for deletion.", false);
+        deleteSubmit.disabled = true;
+        setTimeout(function () {
+            window.location.href = "/";
+        }, 3000);
         return;
     }
 

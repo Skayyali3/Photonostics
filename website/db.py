@@ -63,7 +63,8 @@ def init_db():
             id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
             username TEXT UNIQUE NOT NULL,
             password_hashed TEXT NOT NULL,
-            email TEXT UNIQUE NOT NULL
+            email TEXT UNIQUE NOT NULL,
+            pending_deletion_at TIMESTAMPTZ
         )
         """)
 
@@ -132,6 +133,20 @@ def init_db():
             FOREIGN KEY(device_id) REFERENCES devices(device_id) ON DELETE CASCADE
         )
         """)
+
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS account_action_tokens (
+            id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            user_id BIGINT NOT NULL,
+            action_type TEXT NOT NULL,
+            token_hash TEXT UNIQUE NOT NULL,
+            payload TEXT,
+            expires_at TIMESTAMPTZ NOT NULL,
+            used BOOLEAN DEFAULT FALSE,
+            created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """)
         
         cursor.execute("""
         CREATE TABLE IF NOT EXISTS sensor_data_daily_agg  (
@@ -197,6 +212,11 @@ def init_db():
         cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_push_log_device_type_time
             ON push_notifications_log(device_id, alert_type, sent_at DESC);
+        """)
+
+        cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_account_action_tokens_user
+            ON account_action_tokens(user_id);
         """)
 
         connection.commit()

@@ -10,7 +10,7 @@ import threading
 
 logger = logging.getLogger(__name__)
 
-from utils import send_reset_email, limiter
+from utils import send_reset_email, limiter, purge_expired_account_deletions
 from db import get_cursor
 
 APP_BASE_URL = os.getenv("APP_BASE_URL", "http://127.0.0.1:5000/")
@@ -28,16 +28,20 @@ def login():
     
     if not account or not password:
         return render_template("login.html", logged_in=False, error="Username/email and password required")
- 
+
+    purge_expired_account_deletions()
+
     with get_cursor() as cursor:
         cursor.execute(
-            "SELECT id, username, password_hashed FROM users WHERE username = %s OR email = %s",
+            "SELECT id, username, password_hashed, pending_deletion_at FROM users WHERE username = %s OR email = %s",
             (account.lower(), account.lower())
         )
     
         user = cursor.fetchone()
  
     if user and check_password_hash(user['password_hashed'], password):
+        if user['pending_deletion_at']:
+            return render_template("login.html", logged_in=False, error="This account is scheduled for deletion. Check your email for the undo link.")
         session.permanent = True
         session["user_id"] = user['id']
         session["username"] = user['username']

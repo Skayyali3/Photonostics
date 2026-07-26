@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Undo{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/undo.css') }}">
+{% endblock %}
+
+{% block content %}
+<h1 class="page-header">{% if valid %}Undone{% else %}Link expired{% endif %}</h1>
+
+<div class="page-content undo-page">
+    <div class="undo-card {% if valid %}undo-card-success{% else %}undo-card-error{% endif %}">
+        <div class="undo-icon">{% if valid %}&#10003;{% else %}&#10005;{% endif %}</div>
+
+        {% if valid %}
+            {% if action_type == "password_change" %}
+            <p class="undo-message">Your password change has been reverted. Please log in with your previous password and change it again if needed.</p>
+            {% elif action_type == "account_deletion" %}
+            <p class="undo-message">Your account deletion has been cancelled. You can log in as normal.</p>
+            {% else %}
+            <p class="undo-message">This change has been undone.</p>
+            {% endif %}
+        {% else %}
+            <p class="undo-message">This undo link is invalid, already used, or has expired.</p>
+        {% endif %}
+
+        <a href="/login" class="btn btn-brand undo-action">Go to login</a>
+    </div>
+</div>
+{% endblock %}

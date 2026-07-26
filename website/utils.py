@@ -65,25 +65,14 @@ def get_user_devices(user_id):
     
     return [{"device_id": r['device_id'], "nickname": r['nickname'], "max_power": r['max_power'], "baseline_power": r['baseline_power'], "baseline_light": r['baseline_light']} for r in rows]
 
-def send_reset_email(receiverAddress, resetLink):
+def _send_brevo_email(receiverAddress, subject, body):
     if not BREVO_API_KEY:
         raise RuntimeError("BREVO_API_KEY is not set")
 
-    body = f"""Hi,
-
-You requested a password reset for your Photonostics account.
-
-Click the link below to reset your password (valid for 1 hour):
-{resetLink}
-
-If you didn't request this, you can safely ignore this email.
-
-— Photonostics
-"""
     payload = json.dumps({
         "sender": {"name": MAIL_FROM_NAME, "email": MAIL_FROM_EMAIL},
         "to": [{"email": receiverAddress}],
-        "subject": "Photonostics — Password Reset",
+        "subject": subject,
         "textContent": body,
     }).encode()
 
@@ -105,3 +94,41 @@ If you didn't request this, you can safely ignore this email.
     except urllib.error.HTTPError as e:
         error_body = e.read().decode(errors="replace")
         raise RuntimeError(f"Brevo error {e.code}: {error_body}") from e
+
+def send_reset_email(receiverAddress, resetLink):
+    body = f"""Hi,
+
+You requested a password reset for your Photonostics account.
+
+Click the link below to reset your password (valid for 1 hour):
+{resetLink}
+
+If you didn't request this, you can safely ignore this email.
+
+— Photonostics
+"""
+    _send_brevo_email(receiverAddress, "Photonostics — Password Reset", body)
+
+def send_security_action_email(receiverAddress, action_label, undo_link):
+    body = f"""Hi,
+
+Your Photonostics account just had a {action_label}.
+
+If this was you, there's nothing else to do.
+
+If it wasn't you, you have 24 hours to undo this by clicking the link below:
+{undo_link}
+
+Ignore this email if it was you.
+
+— Photonostics
+"""
+    _send_brevo_email(receiverAddress, f"Photonostics — {action_label.capitalize()}", body)
+
+def purge_expired_account_deletions():
+    with get_cursor() as cursor:
+        cursor.execute("""
+            DELETE FROM users
+            WHERE pending_deletion_at IS NOT NULL
+              AND pending_deletion_at < NOW() - INTERVAL '24 hours'
+        """)
