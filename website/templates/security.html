@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Security{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/security.css') }}">
+{% endblock %}
+
+{% block content %}
+<h1 class="page-header">Security</h1>
+
+<div class="page-content security-page">
+
+    <section class="security-card">
+        <h2 class="security-card-title">Account</h2>
+        <p class="security-account-info">{% if user_username %}Username: {{ user_username }}{% endif %}</p>
+        <p class="security-account-info">{% if user_email %}Email: {{ user_email }}{% endif %}</p>
+    </section>
+
+    <section class="security-card">
+        <h2 class="security-card-title">Change password</h2>
+        <p class="security-card-sub">
+            Choose a new password with at least 8 characters.
+        </p>
+
+        <button type="button" class="btn btn-brand security-submit" id="password-toggle">
+            Change password
+        </button>
+
+        <form id="change-password-form" class="security-form" novalidate hidden>
+            <input type="text" name="username" autocomplete="username" value="{{ user_username or user_email }}" hidden>
+            <div>
+                <input type="password" class="form-control" id="current-password" name="current_password"
+                    placeholder="Current password" autocomplete="current-password" required>
+            </div>
+            <div>
+                <input type="password" class="form-control" id="new-password" name="new_password"
+                    placeholder="New password" autocomplete="new-password" required minlength="8">
+            </div>
+            <div>
+                <input type="password" class="form-control" id="confirm-password" name="confirm_password"
+                    placeholder="Confirm new password" autocomplete="new-password" required minlength="8">
+            </div>
+
+            <div class="security-alert" id="password-alert" role="alert" hidden></div>
+
+            <div class="security-form-actions">
+                <button type="submit" class="btn btn-brand security-submit" id="password-submit">
+                    <span class="button-text">Save password</span>
+                </button>
+                <button type="button" class="btn security-cancel-btn" id="password-cancel">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="security-card security-card-danger">
+        <h2 class="security-card-title security-card-title-danger">Delete account</h2>
+        <p class="security-card-sub">
+            This permanently deletes your account, unclaims all your devices, and removes their recorded data. This
+            cannot be undone.
+        </p>
+
+        <button type="button" class="btn security-delete-btn security-submit" id="delete-toggle">
+            Delete account
+        </button>
+
+        <form id="delete-account-form" class="security-form" novalidate hidden>
+            <input type="text" name="username" autocomplete="username" value="{{ user_username or user_email }}" hidden>
+            <div>
+                <input type="password" class="form-control" id="delete-password" name="current_password"
+                    placeholder="Current password" autocomplete="current-password" required>
+            </div>
+            <div class="security-confirm-row">
+                <input type="checkbox" id="delete-confirm-checkbox" required>
+                <label for="delete-confirm-checkbox">I understand this cannot be undone.</label>
+            </div>
+
+            <div class="security-alert" id="delete-alert" role="alert" hidden></div>
+
+            <div class="security-form-actions">
+                <button type="submit" class="btn security-delete-btn security-submit" id="delete-submit">
+                    <span class="button-text">Delete my account</span>
+                </button>
+                <button type="button" class="btn security-cancel-btn" id="delete-cancel">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/security.js') }}"></script>
+{% endblock %}

@@ -152,10 +152,11 @@ def security():
     if "user_id" not in session:
         return redirect('/')
     with get_cursor() as cursor:
-        cursor.execute("SELECT email FROM users WHERE id = %s", (session.get("user_id"),))
+        cursor.execute("SELECT email, username FROM users WHERE id = %s", (session.get("user_id"),))
         row = cursor.fetchone()
         user_email = row['email'] if row else None
-    return render_template("security.html", logged_in=True, user_email=user_email)
+        user_username = row['username'] if row else None
+    return render_template("security.html", logged_in=True, user_email=user_email, user_username=user_username)
 
 @web.route('/robots.txt')
 def robots_txt():

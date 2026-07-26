@@ -1,0 +1,152 @@
+.security-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    max-width: 560px;
+}
+
+.security-card {
+    background-color: #1E2F2C;
+    border: 1px solid #2A4540;
+    border-radius: 10px;
+    padding: 1.75rem;
+    text-align: left;
+}
+
+.security-card-title {
+    color: #E6E1D5;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem;
+}
+
+.security-card-sub {
+    color: #8AADA8;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0 0 1.25rem;
+}
+
+.security-account-info {
+    color: #E6E1D5;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0 0 0.3rem;
+}
+
+.security-account-info:last-child {
+    margin-bottom: 0;
+}
+
+.security-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 1.25rem;
+}
+
+.security-form[hidden] {
+    display: none;
+}
+
+.security-form .form-control {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 0;
+}
+
+.security-submit {
+    padding: 0.55rem 1.4rem;
+}
+
+.security-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.security-cancel-btn {
+    background-color: transparent;
+    border: 1px solid #2A4540;
+    color: #8AADA8;
+    padding: 0.55rem 1.1rem;
+}
+
+.security-cancel-btn:hover {
+    border-color: #8AADA8;
+    color: #C8D8D6;
+}
+
+.security-confirm-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #C8D8D6;
+    font-size: 0.9rem;
+}
+
+.security-confirm-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #E4574B;
+}
+
+.security-alert {
+    font-size: 0.88rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 6px;
+    line-height: 1.4;
+}
+
+.security-alert.is-error {
+    background-color: rgba(228, 87, 75, 0.12);
+    border: 1px solid rgba(228, 87, 75, 0.4);
+    color: #F0A79D;
+}
+
+.security-alert.is-success {
+    background-color: rgba(255, 211, 64, 0.1);
+    border: 1px solid rgba(255, 211, 64, 0.35);
+    color: #FFD340;
+}
+
+/* Danger zone */
+
+.security-card-danger {
+    border-color: rgba(228, 87, 75, 0.35);
+}
+
+.security-card-title-danger {
+    color: #E4574B;
+}
+
+.security-delete-btn {
+    background-color: transparent;
+    border: 1px solid #E4574B;
+    color: #E4574B;
+    font-weight: 600;
+}
+
+.security-delete-btn:hover {
+    background-color: #E4574B;
+    color: #1E2F2C;
+}
+
+.security-delete-btn:disabled,
+.security-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .security-page {
+        max-width: 100%;
+    }
+    .security-card {
+        padding: 1.25rem;
+    }
+    .security-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
