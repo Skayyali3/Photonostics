@@ -92,15 +92,15 @@ don't cause sudden losses in the efficiency of your panel(s) while going unnotic
     - os: get env variables + serve robots.txt and service worker
     - dotenv: load env variables to use
     - contextlib: database cursor automation
-    - datetime: inject year to footer, expiry of reset password tokens and making graphs based off timespan
+    - datetime: inject year to footer, expiry of auth tokens, time graphs + dynamic sitemap lastmod date
     - secrets: generate auth tokens
-    - werkzeug: hash passwords
+    - werkzeug: hash passwords and check them
     - re: regex of device ids
     - email: make body of password reset emails
     - smtplib: send password reset emails
     - pywebpush: send the push notifications themselves
     - json: decode the notification payload
-    - logging: log push notification warning/errors
+    - logging: log warnings/errors in dashboard
     - threading: make responses faster
     - hashlib: hash API keys
     - concurrent: have 4 thread workers ongoing to send notifications

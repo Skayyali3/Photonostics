@@ -1,15 +1,16 @@
 import matplotlib
-import base64
-import io
-from datetime import date, timedelta
-
-matplotlib.use("agg")
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+import base64
+import io
 
 from flask import Blueprint, render_template, request, session, redirect
+from datetime import date, timedelta
+
 from db import get_cursor
 from utils import get_user_devices
+
+matplotlib.use("agg")
 
 stats_bp = Blueprint("stats", __name__)
 

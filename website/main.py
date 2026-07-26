@@ -1,16 +1,16 @@
+import os
+
 from flask import Flask, request
 from flask_wtf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 from dotenv import load_dotenv
-import os
 from datetime import datetime, timedelta
 
 from utils import limiter
-
 from db import init_db, init_db_pool
-from routes.api import api
-from routes.web import web
-from routes.auth import auth
+from routes.api import api_bp
+from routes.web import web_bp
+from routes.auth import auth_bp
 from routes.push import push_bp
 from routes.stats import stats_bp
 from routes.security import security_bp
@@ -56,14 +56,14 @@ def add_security_headers(response):
     )
     return response
 
-app.register_blueprint(api)
-app.register_blueprint(web)
-app.register_blueprint(auth)
+app.register_blueprint(api_bp)
+app.register_blueprint(web_bp)
+app.register_blueprint(auth_bp)
 app.register_blueprint(push_bp)
 app.register_blueprint(stats_bp)
 app.register_blueprint(security_bp)
 
-csrf.exempt(api)
+csrf.exempt(api_bp)
 csrf.exempt(push_bp)
 
 @app.context_processor

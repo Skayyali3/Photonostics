@@ -1,26 +1,26 @@
+import os
 from flask import render_template, request, session, redirect, Blueprint, jsonify, send_from_directory, Response, current_app
 from datetime import datetime
-import os
 
 from utils import get_user_devices, MAXIMUM_POWER_MILLIWATTS, limiter
 from db import get_cursor
 
-web = Blueprint("web", __name__)
+web_bp = Blueprint("web", __name__)
 
-@web.route("/")
+@web_bp.route("/")
 def homepage():
     if "user_id" in session:
         return redirect("/dashboard")
     return redirect("/login")
 
-@web.route("/dashboard")
+@web_bp.route("/dashboard")
 def dashboard():
     if "user_id" not in session:
         return redirect("/")
     devices = get_user_devices(session["user_id"])
     return render_template("dashboard.html", logged_in=True, devices=devices)
 
-@web.route("/devices", methods=["GET", "POST"])
+@web_bp.route("/devices", methods=["GET", "POST"])
 def devices():
     if "user_id" not in session:
         return redirect("/")
@@ -116,7 +116,7 @@ def devices():
 
     return redirect("/devices")
 
-@web.route("/devices/<device_id>", methods=["DELETE"])
+@web_bp.route("/devices/<device_id>", methods=["DELETE"])
 def delete_device(device_id):
     if "user_id" not in session:
         return jsonify(success=False, error="Unauthorized"), 401
@@ -133,7 +133,7 @@ def delete_device(device_id):
         return jsonify(success=True)
     return jsonify(success=False, error="Device not found"), 404
 
-@web.route("/devices/<device_id>/renew", methods=["POST"])
+@web_bp.route("/devices/<device_id>/renew", methods=["POST"])
 def renew_device_baseline(device_id):
     if "user_id" not in session:
         return jsonify(success=False), 401
@@ -147,7 +147,7 @@ def renew_device_baseline(device_id):
 
     return jsonify(success=True)
 
-@web.route("/security")
+@web_bp.route("/security")
 def security():
     if "user_id" not in session:
         return redirect('/')
@@ -158,21 +158,21 @@ def security():
         user_username = row['username'] if row else None
     return render_template("security.html", logged_in=True, user_email=user_email, user_username=user_username)
 
-@web.route('/robots.txt')
+@web_bp.route('/robots.txt')
 def robots_txt():
     return send_from_directory(os.getcwd(), 'robots.txt')
 
-@web.route('/sitemap.xml')
+@web_bp.route('/sitemap.xml')
 def sitemap():
     urls = [{'loc': 'https://photonostics.onrender.com', 'lastmod': datetime.now().date().isoformat()}, {'loc': 'https://photonostics.onrender.com/login', 'lastmod': datetime.now().date().isoformat()}, {'loc': 'https://photonostics.onrender.com/signup', 'lastmod': datetime.now().date().isoformat()}]
     return Response(render_template('sitemap.xml', urls=urls), mimetype='application/xml')
 
-@web.route("/health")
+@web_bp.route("/health")
 @limiter.exempt
 def health():
     return "OK", 200
 
-@web.route('/sw.js')
+@web_bp.route('/sw.js')
 def service_worker():
     response = send_from_directory(os.path.join(current_app.root_path, 'static'),'sw.js', mimetype='application/javascript')
     response.headers['Service-Worker-Allowed'] = '/'

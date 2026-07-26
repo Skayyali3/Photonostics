@@ -4,7 +4,6 @@ import hashlib
 import threading
 import logging
 from datetime import datetime, timedelta, UTC
-
 from flask import Blueprint, request, jsonify, render_template, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -17,12 +16,10 @@ APP_BASE_URL = os.getenv("APP_BASE_URL", "http://127.0.0.1:5000/")
 
 security_bp = Blueprint("security", __name__)
 
-
 def _get_user(user_id):
     with get_cursor() as cursor:
         cursor.execute("SELECT password_hashed, email FROM users WHERE id = %s", (user_id,))
         return cursor.fetchone()
-
 
 def _create_action_token(user_id, action_type, payload=None, hours_valid=24):
     token = secrets.token_urlsafe(32)
@@ -37,7 +34,6 @@ def _create_action_token(user_id, action_type, payload=None, hours_valid=24):
 
     return token
 
-
 def _notify_action(email, action_label, token):
     undo_link = f"{APP_BASE_URL.rstrip('/')}/security/undo/{token}"
     try:
@@ -45,9 +41,8 @@ def _notify_action(email, action_label, token):
     except Exception as exc:
         logger.error("Failed to send security action email: %s", exc)
 
-
 @security_bp.route("/delete_account", methods=["POST"])
-@limiter.limit("1 per hour")
+@limiter.limit("3 per hour")
 def delete_account():
     if "user_id" not in session:
         return jsonify(success=False, error="Unauthorized"), 401
@@ -71,9 +66,8 @@ def delete_account():
     session.clear()
     return jsonify(success=True, message="Account scheduled for deletion. Check your email if this wasn't you.")
 
-
 @security_bp.route("/change_password", methods=["POST"])
-@limiter.limit("1 per hour")
+@limiter.limit("3 per hour")
 def change_password():
     if "user_id" not in session:
         return jsonify(success=False, error="Unauthorized"), 401
@@ -103,7 +97,6 @@ def change_password():
     threading.Thread(target=_notify_action, args=(user["email"], "password change", token)).start()
 
     return jsonify(success=True, message="Password changed. We've emailed you — use the link there if this wasn't you.")
-
 
 @security_bp.route("/security/undo/<token>")
 @limiter.limit("3 per hour")

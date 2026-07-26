@@ -7,7 +7,7 @@ from db import get_cursor
 from utils import validate_device_id, limiter, MAXIMUM_VOLTAGE, MINIMUM_TEMPERATURE, MAXIMUM_TEMPERATURE, MAXIMUM_POWER_MILLIWATTS, MAXIMUM_CURRENT_MILLIAMPS, MAXIMUM_PERCENTAGE, MAXIMUM_LIGHT_AU
 from routes.push import check_and_send_alerts
 
-api = Blueprint("api", __name__, url_prefix="/api")
+api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 def _post_data_alert_hook(device_id: str, current_data: dict) -> None:
     with get_cursor() as cursor:
@@ -27,7 +27,7 @@ def _post_data_alert_hook(device_id: str, current_data: dict) -> None:
         import logging
         logging.getLogger(__name__).error("Alert check failed: %s", exc)
 
-@api.route("/register_device", methods=["POST"])
+@api_bp.route("/register_device", methods=["POST"])
 @limiter.limit("10 per minute")
 def register_device():
     data = request.get_json(silent=True)
@@ -63,7 +63,7 @@ def register_device():
 
     return jsonify(success=True, message="Device registered", apiKey=api_key)
 
-@api.route("/data", methods=["POST"])
+@api_bp.route("/data", methods=["POST"])
 @limiter.limit("60 per minute")
 def api_data():
     data = request.get_json(silent=True)
@@ -129,7 +129,7 @@ def api_data():
  
     return jsonify(success=True, health=round(health, 1))
  
-@api.route("/latest/<device_id>")
+@api_bp.route("/latest/<device_id>")
 @limiter.exempt
 def api_latest(device_id):
     if "user_id" not in session:
@@ -164,7 +164,7 @@ def api_latest(device_id):
         "recorded_at": row['recorded_at'].isoformat() if row['recorded_at'] else None,
     })
  
-@api.route("/commands/<device_id>")
+@api_bp.route("/commands/<device_id>")
 def api_commands(device_id):
     with get_cursor() as cursor:
         cursor.execute("""

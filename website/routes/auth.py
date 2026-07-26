@@ -1,6 +1,3 @@
-from flask import render_template, request, session, redirect, Blueprint
-from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime, timedelta, UTC
 import secrets
 import os
 import psycopg2
@@ -8,16 +5,20 @@ import hashlib
 import logging
 import threading
 
-logger = logging.getLogger(__name__)
+from flask import render_template, request, session, redirect, Blueprint
+from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime, timedelta, UTC
 
 from utils import send_reset_email, limiter, purge_expired_account_deletions
 from db import get_cursor
 
+logger = logging.getLogger(__name__)
+
 APP_BASE_URL = os.getenv("APP_BASE_URL", "http://127.0.0.1:5000/")
 
-auth = Blueprint("auth", __name__)
+auth_bp = Blueprint("auth", __name__)
 
-@auth.route("/login", methods=["GET", "POST"])
+@auth_bp.route("/login", methods=["GET", "POST"])
 @limiter.limit("5 per minute")
 def login():
     if request.method == "GET":
@@ -49,7 +50,7 @@ def login():
  
     return render_template("login.html", logged_in=False, error="Invalid username/email or password")
  
-@auth.route("/signup", methods=["GET", "POST"])
+@auth_bp.route("/signup", methods=["GET", "POST"])
 @limiter.limit("5 per minute")
 def signup():
     if request.method == "GET":
@@ -78,7 +79,7 @@ def signup():
 
     return redirect("/login")
 
-@auth.route("/forgot-password", methods=["GET", "POST"])
+@auth_bp.route("/forgot-password", methods=["GET", "POST"])
 @limiter.limit("3 per hour", key_func=lambda: request.form.get("email", "").lower())
 def forgot_password():
     if request.method == "GET":
@@ -108,7 +109,7 @@ def forgot_password():
                 
     return render_template("forgot_password.html", logged_in=False, success=True)
  
-@auth.route("/reset-password/<token>", methods=["GET", "POST"])
+@auth_bp.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     with get_cursor() as cursor:
@@ -140,7 +141,7 @@ def reset_password(token):
     session.clear()
     return redirect("/login?reset=1")
 
-@auth.route("/logout")
+@auth_bp.route("/logout")
 def logout():
     session.clear()
     return redirect("/")
