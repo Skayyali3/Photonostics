@@ -13,6 +13,7 @@ OneWire oneWire(ONE_WIRE_BUS);
 DallasTemperature sensor(&oneWire);
 
 const int lightPin = 34;
+const float ESP32_ADC_MAX = 4095.0;
 
 float lightVal = 0;
 float tempVal = 0;
@@ -120,7 +121,7 @@ void loop() {
     lastDataSend = now;
 
     lightVal = smooth_light();
-    adjustedLight = 4095 - lightVal;
+    adjustedLight = ESP32_ADC_MAX - lightVal;
     powerVal = ina219.getPower_mW();
     voltageVal = ina219.getBusVoltage_V();
 
@@ -140,7 +141,7 @@ void loop() {
       }
     }
 
-    percentageLight = (adjustedLight / 4095.0) * 100.0;
+    percentageLight = (adjustedLight / ESP32_ADC_MAX) * 100.0;
 
     Serial.println("──────────────────────");
     Serial.print("Your device's ID: "); Serial.println(deviceId);

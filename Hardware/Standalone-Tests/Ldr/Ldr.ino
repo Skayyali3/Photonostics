@@ -1,4 +1,5 @@
 #define KY018_PIN 34
+#define ESP32_ADC_MAX 4095.0
 
 float smooth_light() {
   float sum = 0;
@@ -17,8 +18,8 @@ void setup() {
 
 void loop() {
     float lightVal = smooth_light();
-    float adjustedLight = 4095 - lightVal;
-    float percentageLight = (adjustedLight / 4095.0) * 100.0;
+    float adjustedLight = ESP32_ADC_MAX - lightVal;
+    float percentageLight = (adjustedLight / ESP32_ADC_MAX) * 100.0;
     
     Serial.print("Light Intensity: "); Serial.print(percentageLight); Serial.println("%");
     Serial.print("Amount of Light: "); Serial.print(adjustedLight); Serial.println(" a.u.");

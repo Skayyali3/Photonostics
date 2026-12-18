@@ -1,6 +1,6 @@
 /*
  * Photonostics - Solar Panel Efficiency Monitoring System
- * ESP32 Microcontroller Prototyping
+ * ESP32 Microcontroller
 */
 
 #include <Wire.h>
@@ -23,6 +23,7 @@ OneWire oneWire(ONE_WIRE_BUS);
 DallasTemperature sensor(&oneWire);
 
 const int lightPin = 34;
+const float ESP32_ADC_MAX = 4095.0;
 
 float lightVal = 0;
 float tempVal = 0;
@@ -174,7 +175,7 @@ void check_commands() {
       bool renew = doc["renew_baseline"] | false;
 
       if (renew) {
-        float newLight = 4095 - smooth_light();
+        float newLight = ESP32_ADC_MAX - smooth_light();
         float newPower = ina219.getPower_mW();
 
         if (newPower > 0 && newLight > 0) {
@@ -284,7 +285,7 @@ void loop() {
     lastDataSend = now;
 
     lightVal = smooth_light();
-    adjustedLight = 4095 - lightVal;
+    adjustedLight = ESP32_ADC_MAX - lightVal;
     powerVal = ina219.getPower_mW();
     voltageVal = ina219.getBusVoltage_V();
 
@@ -304,7 +305,7 @@ void loop() {
       }
     }
 
-    percentageLight = (adjustedLight / 4095.0) * 100.0;
+    percentageLight = (adjustedLight / ESP32_ADC_MAX) * 100.0;
 
     data_to_server();
 
