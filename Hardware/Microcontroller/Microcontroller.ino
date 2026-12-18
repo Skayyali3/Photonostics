@@ -24,6 +24,7 @@ DallasTemperature sensor(&oneWire);
 
 const int lightPin = 34;
 const float ESP32_ADC_MAX = 4095.0;
+const float TEMP_MAX_VAL = 85.0; // Error value returned by DS18B20 when disconnected
 
 float lightVal = 0;
 float tempVal = 0;
@@ -45,12 +46,12 @@ float filteredTemp = 0;
 unsigned long lastOverheatAlert = 0;
 unsigned long lastDustAlert = 0;
 unsigned long lastShadeAlert = 0;
-const unsigned long alertCooldown = 60000;
+const unsigned long alertCooldown = 60000; // cooldown of 1 min per alert (in ms)
 
 unsigned long lastDataSend = 0;
 unsigned long lastCommandCheck = 0;
-const unsigned long dataInterval = 7000;
-const unsigned long commandInterval = 31000;
+const unsigned long dataInterval = 7000; // arbitrary val - 7 seconds between first and second data transmissions (in ms)
+const unsigned long commandInterval = 31000; // arbitrary val - 31 seconds between command checks (in ms)
 
 String deviceId = "";
 String apiKey = "";
@@ -67,7 +68,7 @@ float read_temperature() {
   sensor.requestTemperatures();
   float tempC = sensor.getTempCByIndex(0);
 
-  if (tempC == DEVICE_DISCONNECTED_C || tempC == 85.0) {
+  if (tempC == DEVICE_DISCONNECTED_C || tempC == TEMP_MAX_VAL) {
     Serial.println("Error in temp sensor, falling back to last best temp value.");
     return filteredTemp;
   }
@@ -84,7 +85,7 @@ void connect_to_wifi() {
 
 void connect_via_https(HTTPClient &http, String url, bool isJson) {
   http.begin(client, url);
-  http.setTimeout(5000);
+  http.setTimeout(5000); // arbitrary 5 sec timeout
   if (isJson) {
     http.addHeader("Content-Type", "application/json");
   }
@@ -267,7 +268,7 @@ void setup() {
 
   ina219.begin();
   sensor.begin();
-  sensor.setResolution(12);
+  sensor.setResolution(12); // max precision
   connect_to_wifi();
 
   filteredTemp = read_temperature();

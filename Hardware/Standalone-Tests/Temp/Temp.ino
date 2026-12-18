@@ -12,6 +12,7 @@ void setup() {
   Serial.println("--- DS18B20 Temp Test Initialized ---");
 
   sensors.begin();
+  sensors.setResolution(12); // max precision
 
   if (sensors.getDeviceCount() == 0) {
     Serial.println("No DS18B20 sensors found! Check connections.");

@@ -1,3 +1,5 @@
+// Edit as needed
+
 #include <Wire.h>
 #include <Adafruit_INA219.h>
 #include <DallasTemperature.h>
@@ -31,7 +33,7 @@ float previousLight = 0;
 float previousPower = 0;
 float filteredTemp = 0;
 
-const unsigned long dataInterval = 2000;
+const unsigned long dataInterval = 2000; // lower than main due to no server communication
 
 String deviceId = "";
 
