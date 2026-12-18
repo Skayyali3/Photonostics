@@ -291,19 +291,19 @@ void loop() {
     voltageVal = ina219.getBusVoltage_V();
 
     tempVal = read_temperature();
-    filteredTemp = filteredTemp * 0.9 + tempVal * 0.1;
+    filteredTemp = filteredTemp * 0.9 + tempVal * 0.1; // average with previous value for stability
     tempVal = filteredTemp;
 
     if (baselineLight > 0 && baselinePower > 0) {
       float lightRatio = adjustedLight / baselineLight;
-      if (lightRatio > 1.2) lightRatio = 1.2;
-      if (lightRatio < 0.1) lightRatio = 0.1;
+      if (lightRatio > 1.2) lightRatio = 1.2; // room for error (same with below)
+      if (lightRatio < 0.1) lightRatio = 0.1; 
 
       float expectedPower = baselinePower * lightRatio;
 
       if (expectedPower > 0.01) {
         efficiency = (powerVal / expectedPower) * 100.0;
-      }
+      } // avoiding division by zero
     }
 
     percentageLight = (adjustedLight / ESP32_ADC_MAX) * 100.0;

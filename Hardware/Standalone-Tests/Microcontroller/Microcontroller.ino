@@ -16,6 +16,7 @@ DallasTemperature sensor(&oneWire);
 
 const int lightPin = 34;
 const float ESP32_ADC_MAX = 4095.0;
+const float TEMP_MAX_VAL = 85.0; // Error value returned by DS18B20 when disconnected
 
 float lightVal = 0;
 float tempVal = 0;
@@ -49,7 +50,7 @@ float read_temperature() {
   sensor.requestTemperatures();
   float tempC = sensor.getTempCByIndex(0);
 
-  if (tempC == DEVICE_DISCONNECTED_C || tempC == 85.0) {
+  if (tempC == DEVICE_DISCONNECTED_C || tempC == TEMP_MAX_VAL) {
     Serial.println("Error in temp sensor, falling back to last best temp value.");
     return filteredTemp;
   }
@@ -128,19 +129,19 @@ void loop() {
     voltageVal = ina219.getBusVoltage_V();
 
     tempVal = read_temperature();
-    filteredTemp = filteredTemp * 0.9 + tempVal * 0.1;
+    filteredTemp = filteredTemp * 0.9 + tempVal * 0.1; // average with previous value for stability
     tempVal = filteredTemp;
 
     if (baselineLight > 0 && baselinePower > 0) {
       float lightRatio = adjustedLight / baselineLight;
-      if (lightRatio > 1.2) lightRatio = 1.2;
+      if (lightRatio > 1.2) lightRatio = 1.2; // room for error (same with below)
       if (lightRatio < 0.1) lightRatio = 0.1;
 
       float expectedPower = baselinePower * lightRatio;
 
       if (expectedPower > 0.01) {
         efficiency = (powerVal / expectedPower) * 100.0;
-      }
+      } // avoiding division by zero
     }
 
     percentageLight = (adjustedLight / ESP32_ADC_MAX) * 100.0;

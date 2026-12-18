@@ -1,3 +1,5 @@
+// Edit as needed
+
 #include <OneWire.h>
 #include <DallasTemperature.h>
 
