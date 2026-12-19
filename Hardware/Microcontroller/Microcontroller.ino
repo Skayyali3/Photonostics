@@ -239,7 +239,7 @@ void check_alerts() {
 
   previousLight = adjustedLight;
   previousPower = powerVal;
-}
+} // for local debugging
 
 void setup() {
   Serial.begin(115200);

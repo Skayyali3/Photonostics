@@ -79,6 +79,12 @@ def init_db():
             baseline_power DOUBLE PRECISION DEFAULT 0,
             baseline_light DOUBLE PRECISION DEFAULT 0,
             renew_baseline BOOLEAN DEFAULT FALSE,
+            overheat_temp DOUBLE PRECISION,
+            overheat_efficiency DOUBLE PRECISION,
+            dust_light DOUBLE PRECISION,
+            dust_efficiency DOUBLE PRECISION,
+            shade_light_drop DOUBLE PRECISION,
+            shade_efficiency DOUBLE PRECISION,
             FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
         )
         """)
