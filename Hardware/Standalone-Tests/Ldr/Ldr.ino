@@ -1,7 +1,7 @@
 // Edit as needed
 
-#define KY018_PIN 34
-#define ESP32_ADC_MAX 4095.0
+const int KY018_PIN = 34;
+const float ESP32_ADC_MAX = 4095.0;
 
 float smooth_light() {
   float sum = 0;
