@@ -73,7 +73,7 @@ void check_alerts() {
   float lightChange = previousLight - adjustedLight;
   float powerChange = previousPower - powerVal;
 
-  if (tempVal > 45 && efficiency < 90) {
+  if (tempVal > 35 && efficiency < 80) {
     Serial.println("[ALERT] Overheat detected.");
   }
 

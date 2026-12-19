@@ -216,7 +216,7 @@ void check_alerts() {
   float lightChange = previousLight - adjustedLight;
   float powerChange = previousPower - powerVal;
 
-  if (tempVal >= 35 && efficiency < 90) {
+  if (tempVal >= 35 && efficiency < 80) {
     if (millis() - lastOverheatAlert > alertCooldown) {
       lastOverheatAlert = millis();
       Serial.println("[ALERT] Overheat detected.");
