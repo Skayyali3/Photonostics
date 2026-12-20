@@ -123,7 +123,7 @@ def delete_device(device_id):
  
     with get_cursor() as cursor:
         cursor.execute(
-            "UPDATE devices SET user_id = NULL, nickname = 'Unclaimed Device', max_power = 0 "
+            "UPDATE devices SET user_id = NULL, nickname = 'Unclaimed Device', max_power = 0, overheat_temp = NULL, overheat_efficiency = NULL, dust_light = NULL, dust_efficiency = NULL, shade_light_drop = NULL, shade_efficiency = NULL, min_light = NULL "
             "WHERE device_id = %s AND user_id = %s",
             (device_id, session["user_id"])
         )

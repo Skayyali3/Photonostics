@@ -23,6 +23,26 @@ MAXIMUM_TEMPERATURE = 85
 MINIMUM_TEMPERATURE = -10 # temp vals follow ds18b20 sensor range, which is ±0.5°C for -10°C to +85°C
 MAXIMUM_LIGHT_AU = 100000
 
+ALERT_DEFAULTS = {
+    "overheat_temp": 35.0,
+    "overheat_efficiency": 80.0,
+    "dust_light": None,
+    "dust_efficiency": 75.0,
+    "shade_light_drop": 200.0,
+    "shade_efficiency": None,
+    "min_light": 150.0,
+}
+
+ALERT_LIMITS = {
+    "overheat_temp": (MINIMUM_TEMPERATURE, MAXIMUM_TEMPERATURE),
+    "overheat_efficiency": (0, MAXIMUM_PERCENTAGE),
+    "dust_light": (0, MAXIMUM_LIGHT_AU),
+    "dust_efficiency": (0, MAXIMUM_PERCENTAGE),
+    "shade_light_drop": (0, MAXIMUM_LIGHT_AU),
+    "shade_efficiency": (0, MAXIMUM_PERCENTAGE),
+    "min_light": (0, MAXIMUM_LIGHT_AU),
+}
+
 def limiter_key():
     if request.is_json and has_request_context():
         data = request.get_json(silent=True) or {}

@@ -6,6 +6,7 @@ import json
 import logging
 
 from db import get_cursor
+from utils import ALERT_DEFAULTS
 
 logger = logging.getLogger(__name__)
 
@@ -94,6 +95,8 @@ def check_and_send_alerts(device_id: str, data: dict, prev: dict | None) -> None
     if not VAPID_PRIVATE_KEY or not VAPID_PUBLIC_KEY:
         return
 
+    defaults = data.get("alerts") or ALERT_DEFAULTS
+
     light = float(data.get("light") or 0)
     power = float(data.get("power") or 0)
     current = float(data.get("current") or 0)
@@ -108,7 +111,7 @@ def check_and_send_alerts(device_id: str, data: dict, prev: dict | None) -> None
     prevLight = float(prev.get("light") or 0)
     prevPower = float(prev.get("power") or 0)
 
-    if light < 150:
+    if light < defaults["min_light"]:
         return
     if current < 20:
         return
@@ -138,21 +141,21 @@ def check_and_send_alerts(device_id: str, data: dict, prev: dict | None) -> None
         if sent:
             _log_notification(device_id, alert_type, body)
 
-    if temp >= 35 and efficiency < 90:
+    if temp >= defaults["overheat_temp"] and efficiency < defaults["overheat_efficiency"]:
         dispatch(
             "overheat",
             "Panel Overheat Detected",
             f"{device_id}: Temperature is {temp:.1f} °C with efficiency at {efficiency:.1f} %.",
         )
 
-    if baseline_light > 0 and light > baseline_light * 0.8 and efficiency < 75:
+    if baseline_light > 0 and light > baseline_light * 0.8 and efficiency < defaults["dust_efficiency"]:
         dispatch(
             "dust",
             "Panel Soiling Detected - Please Clean your Panel",
             f"{device_id}: Possible dust or soiling – efficiency dropped to {efficiency:.1f} %.",
         )
 
-    if lightChange > 200 and prevPower > 0 and powerChange > prevPower * 0.2:
+    if lightChange > defaults["shade_light_drop"] and prevPower > 0 and powerChange > prevPower * 0.2:
         dispatch(
             "shading",
             "Sudden Shading Detected",
