@@ -85,6 +85,7 @@ def init_db():
             dust_efficiency DOUBLE PRECISION,
             shade_light_drop DOUBLE PRECISION,
             shade_efficiency DOUBLE PRECISION,
+            min_light DOUBLE PRECISION,
             FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
         )
         """)
