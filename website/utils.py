@@ -43,6 +43,9 @@ ALERT_LIMITS = {
     "min_light": (0, MAXIMUM_LIGHT_AU),
 }
 
+def alert_settings(row):
+    return {i: (row.get(i) if row.get(i) is not None else default) for i, default in ALERT_DEFAULTS.items()}
+
 def limiter_key():
     if request.is_json and has_request_context():
         data = request.get_json(silent=True) or {}
@@ -78,12 +81,12 @@ def validate_device_id(device_id):
 def get_user_devices(user_id):
     with get_cursor() as cursor:
         cursor.execute("""
-            SELECT device_id, nickname, max_power, baseline_power, baseline_light
+            SELECT device_id, nickname, max_power, baseline_power, baseline_light, overheat_temp, overheat_efficiency, dust_light, dust_efficiency, shade_light_drop, shade_efficiency, min_light
             FROM devices WHERE user_id = %s
         """, (user_id,))
         rows = cursor.fetchall()
     
-    return [{"device_id": r['device_id'], "nickname": r['nickname'], "max_power": r['max_power'], "baseline_power": r['baseline_power'], "baseline_light": r['baseline_light']} for r in rows]
+    return [{"device_id": r['device_id'], "nickname": r['nickname'], "max_power": r['max_power'], "baseline_power": r['baseline_power'], "baseline_light": r['baseline_light'], "alerts": alert_settings(r)} for r in rows]
 
 def _send_brevo_email(receiverAddress, subject, body):
     if not BREVO_API_KEY:

@@ -95,7 +95,7 @@ def check_and_send_alerts(device_id: str, data: dict, prev: dict | None) -> None
     if not VAPID_PRIVATE_KEY or not VAPID_PUBLIC_KEY:
         return
 
-    defaults = data.get("alerts") or ALERT_DEFAULTS
+    alerts = data.get("alerts") or ALERT_DEFAULTS
 
     light = float(data.get("light") or 0)
     power = float(data.get("power") or 0)
@@ -111,7 +111,7 @@ def check_and_send_alerts(device_id: str, data: dict, prev: dict | None) -> None
     prevLight = float(prev.get("light") or 0)
     prevPower = float(prev.get("power") or 0)
 
-    if light < defaults["min_light"]:
+    if light < alerts["min_light"]:
         return
     if current < 20:
         return
@@ -141,21 +141,23 @@ def check_and_send_alerts(device_id: str, data: dict, prev: dict | None) -> None
         if sent:
             _log_notification(device_id, alert_type, body)
 
-    if temp >= defaults["overheat_temp"] and efficiency < defaults["overheat_efficiency"]:
+    if temp >= alerts["overheat_temp"] and efficiency < alerts["overheat_efficiency"]:
         dispatch(
             "overheat",
             "Panel Overheat Detected",
             f"{device_id}: Temperature is {temp:.1f} °C with efficiency at {efficiency:.1f} %.",
         )
 
-    if baseline_light > 0 and light > baseline_light * 0.8 and efficiency < defaults["dust_efficiency"]:
+    dust_min_light = alerts["dust_light"] if alerts["dust_light"] is not None else baseline_light * 0.8
+    
+    if baseline_light > 0 and light > dust_min_light and efficiency < alerts["dust_efficiency"]:
         dispatch(
             "dust",
             "Panel Soiling Detected - Please Clean your Panel",
             f"{device_id}: Possible dust or soiling – efficiency dropped to {efficiency:.1f} %.",
         )
 
-    if lightChange > defaults["shade_light_drop"] and prevPower > 0 and powerChange > prevPower * 0.2:
+    if lightChange > alerts["shade_light_drop"] and prevPower > 0 and powerChange > prevPower * 0.2 and (alerts["shade_efficiency"] is None or efficiency < alerts["shade_efficiency"]):
         dispatch(
             "shading",
             "Sudden Shading Detected",
