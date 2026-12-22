@@ -121,7 +121,7 @@ def api_data():
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """, (device_id, power, voltage, current, light, lightIntensity, temp, efficiency, health))
         
-        threading.Thread(target=_post_data_alert_hook, args=(device_id, {
+    threading.Thread(target=_post_data_alert_hook, args=(device_id, {
             "power": power, "current":current,
             "light": light, "temp": temp, 
             "efficiency": efficiency, "baseline_power": baselinePower, "baseline_light": baselineLight,
