@@ -4,7 +4,7 @@ from secrets import token_hex
 from hashlib import sha256
 
 from db import get_cursor
-from utils import validate_device_id, limiter, MAXIMUM_VOLTAGE, MINIMUM_TEMPERATURE, MAXIMUM_TEMPERATURE, MAXIMUM_POWER_MILLIWATTS, MAXIMUM_CURRENT_MILLIAMPS, MAXIMUM_PERCENTAGE, MAXIMUM_LIGHT_AU
+from utils import validate_device_id, limiter, MAXIMUM_VOLTAGE, MINIMUM_TEMPERATURE, MAXIMUM_TEMPERATURE, MAXIMUM_POWER_MILLIWATTS, MAXIMUM_CURRENT_MILLIAMPS, MAXIMUM_PERCENTAGE, MAXIMUM_LIGHT_AU, alert_settings
 from routes.push import check_and_send_alerts
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -82,7 +82,7 @@ def api_data():
  
     with get_cursor() as cursor:
         cursor.execute("""
-            SELECT max_power, baseline_power, baseline_light
+            SELECT max_power, baseline_power, baseline_light, overheat_temp, overheat_efficiency, dust_light, dust_efficiency, shade_light_drop, shade_efficiency, min_light
             FROM devices WHERE device_id = %s and api_key = %s
         """, (device_id, hashed_api_key))
         row = cursor.fetchone()
@@ -124,7 +124,8 @@ def api_data():
         threading.Thread(target=_post_data_alert_hook, args=(device_id, {
             "power": power, "current":current,
             "light": light, "temp": temp, 
-            "efficiency": efficiency, "baseline_power": baselinePower, "baseline_light": baselineLight
+            "efficiency": efficiency, "baseline_power": baselinePower, "baseline_light": baselineLight,
+            "alerts":alert_settings(row)
         },)).start()
  
     return jsonify(success=True, health=round(health, 1))
